@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar &amp; Lunar Framing Calculator — GitHub Pages Ready</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            panel: '#0e1525',
+            panelAlt: '#141e33',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1px 1px at 34% 72%, rgba(255,255,255,0.22), transparent),
+        radial-gradient(1.5px 1.5px at 68% 24%, rgba(186,230,253,0.35), transparent),
+        radial-gradient(1px 1px at 82% 64%, rgba(255,255,255,0.25), transparent),
+        radial-gradient(1px 1px at 54% 88%, rgba(255,255,255,0.18), transparent),
+        radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.12), transparent 55%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #24324d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #33476d; }
+    input[type="range"] { accent-color: #38bdf8; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-panel/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/20 to-sky-400/20 border border-slate-700/80 flex items-center justify-center">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="5" fill="currentColor" fill-opacity="0.25" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">Solar &amp; Lunar Framing Calculator</h1>
+          <p class="text-xs text-slate-400">Live sensor-height framing math, SVG previews &amp; GitHub Pages single-file tool</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnCopyUrl" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-panelAlt hover:bg-slate-700/70 text-slate-200 border border-slate-700 transition">
+          Copy Shareable URL
+        </button>
+        <button id="btnDownloadHtml" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 transition">
+          Download index.html
+        </button>
+        <button id="btnDeployModal" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition">
+          GitHub Pages Guide
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900/95 border border-sky-400/50 px-4 py-3 text-xs text-sky-100 shadow-2xl backdrop-blur-md"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Context Banner -->
+    <section class="rounded-2xl bg-panel/90 border border-slate-800/90 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-sky-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Live Calculation Engine Active
+        </div>
+        <p class="text-sm text-slate-300">
+          Pre-loaded for <strong class="text-white">Fujifilm GFX 50S</strong> + <strong class="text-white">Mamiya 645 300mm f/5.6</strong>. Formula: <code class="font-mono text-xs text-sky-300">f = (H &times; pct) / (2 &times; tan(&theta;/2))</code> where <code class="font-mono text-xs text-amber-300">&theta; = 2 &middot; atan((d/2) / D)</code>.
+        </p>
+      </div>
+      <button id="btnResetDefaults" type="button" class="px-3.5 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0">
+        Reset Defaults
+      </button>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Controls Column -->
+      <section class="lg:col-span-5 space-y-5">
+        <!-- 1. Target & Frame Height -->
+        <div class="rounded-2xl bg-panel border border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Target &amp; Frame Height %</h2>
+            <span id="thetaArcminLabel" class="font-mono text-xs text-amber-300">31.1&prime;</span>
+          </div>
+
+          <div id="thetaPresets" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="thetaDeg" class="block text-xs text-slate-400 mb-1">Angular Diameter (&deg;)</label>
+              <input id="thetaDeg" type="number" step="0.001" min="0.05" max="10" value="0.518" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="thetaArcmin" class="block text-xs text-slate-400 mb-1">Arcminutes (arcmin)</label>
+              <input id="thetaArcmin" type="number" step="0.1" min="3" max="600" value="31.1" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label for="targetPct" class="text-slate-300 font-medium">Target Frame Height Coverage</label>
+              <div class="flex items-center gap-1.5">
+                <span id="framingDirectionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono border">Balanced</span>
+                <input id="targetPctNum" type="number" min="1" max="120" step="1" value="50" class="w-16 rounded-lg bg-obsidian border border-slate-700 px-2 py-0.5 font-mono text-xs text-sky-300 text-right focus:border-sky-400 focus:outline-none" />
+                <span class="font-mono text-xs text-sky-300">%</span>
+              </div>
+            </div>
+            <input id="targetPct" type="range" min="1" max="120" step="1" value="50" class="w-full cursor-pointer" />
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-pct="10" class="pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border">10% Wide</button>
+              <button type="button" data-pct="25" class="pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border">25%</button>
+              <button type="button" data-pct="50" class="pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border">50%</button>
+              <button type="button" data-pct="75" class="pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border">75%</button>
+              <button type="button" data-pct="90" class="pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border">90% Tight</button>
+            </div>
+
+            <div class="rounded-xl bg-obsidian/90 border border-slate-800 p-3 space-y-1">
+              <div id="baselineCompareText" class="text-xs font-mono text-sky-200"></div>
+              <p id="framingSanityNote" class="text-[11px] text-slate-400 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Sensor & Orientation -->
+        <div class="rounded-2xl bg-panel border border-slate-800 p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Camera Sensor &amp; Orientation</h2>
+
+          <div>
+            <label for="sensorSelect" class="block text-xs text-slate-400 mb-1">Sensor Preset</label>
+            <select id="sensorSelect" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none"></select>
+          </div>
+
+          <div id="customSensorBox" class="hidden grid-cols-2 gap-3">
+            <div>
+              <label for="customW" class="block text-xs text-slate-400 mb-1">Width (mm)</label>
+              <input id="customW" type="number" step="0.1" min="1" max="200" value="43.8" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white" />
+            </div>
+            <div>
+              <label for="customH" class="block text-xs text-slate-400 mb-1">Height (mm)</label>
+              <input id="customH" type="number" step="0.1" min="1" max="200" value="32.9" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="orientationSelect" class="block text-xs text-slate-400 mb-1">Orientation</label>
+              <select id="orientationSelect" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 text-sm text-white focus:border-sky-400 focus:outline-none">
+                <option value="landscape" selected>Landscape (H = short)</option>
+                <option value="portrait">Portrait (H = long)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pixelWidthInput" class="block text-xs text-slate-400 mb-1">Sensor Width (px)</label>
+              <input id="pixelWidthInput" type="number" step="1" min="200" max="50000" value="8256" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-obsidian/80 border border-slate-800 p-2">
+              <div class="text-[10px] uppercase text-slate-500">W &times; H</div>
+              <div id="metaDims" class="font-mono text-xs text-slate-200 mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl bg-obsidian/80 border border-slate-800 p-2">
+              <div class="text-[10px] uppercase text-slate-500">Diagonal</div>
+              <div id="metaDiag" class="font-mono text-xs text-slate-200 mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl bg-obsidian/80 border border-slate-800 p-2">
+              <div class="text-[10px] uppercase text-slate-500">FF Crop</div>
+              <div id="metaCrop" class="font-mono text-xs text-slate-200 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Current Lens & Converter -->
+        <div class="rounded-2xl bg-panel border border-slate-800 p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">3. Current Lens &amp; Converter</h2>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="currentFocal" class="block text-xs text-slate-400 mb-1">Focal Length (mm)</label>
+              <input id="currentFocal" type="number" step="1" min="10" max="10000" value="300" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="fNumber" class="block text-xs text-slate-400 mb-1">Aperture (f-number)</label>
+              <input id="fNumber" type="number" step="0.1" min="0.7" max="64" value="5.6" class="w-full rounded-xl bg-obsidian border border-slate-700 px-3 py-2 font-mono text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">Teleconverter / Reducer Multiplier</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-mult="0.8" class="mult-preset py-1.5 rounded-lg font-mono text-xs border">0.8&times;</button>
+              <button type="button" data-mult="1" class="mult-preset py-1.5 rounded-lg font-mono text-xs border">1.0&times;</button>
+              <button type="button" data-mult="1.4" class="mult-preset py-1.5 rounded-lg font-mono text-xs border">1.4&times;</button>
+              <button type="button" data-mult="2" class="mult-preset py-1.5 rounded-lg font-mono text-xs border">2.0&times;</button>
+              <input id="multInput" type="number" step="0.05" min="0.2" max="10" value="1.0" aria-label="Custom multiplier" class="rounded-lg bg-obsidian border border-slate-700 px-2 py-1.5 font-mono text-xs text-white text-center focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-obsidian/80 border border-slate-800 p-3 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Effective Focal Length:</span>
+              <span id="effFocalOut" class="font-mono text-white font-semibold">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Effective Aperture:</span>
+              <span id="effFOut" class="font-mono text-amber-300">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Column -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-panel border border-sky-500/35 p-4">
+            <div class="text-xs text-sky-300 font-medium">Recommended Focal Length</div>
+            <div id="recFocalOut" class="text-2xl sm:text-3xl font-bold font-mono text-white mt-1">— mm</div>
+            <div id="recFocalSub" class="text-xs text-slate-400 mt-1">—</div>
+          </div>
+
+          <div class="rounded-2xl bg-panel border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 font-medium">Current Rig Coverage</div>
+            <div id="curCoverageOut" class="text-2xl sm:text-3xl font-bold font-mono text-amber-300 mt-1">—%</div>
+            <div id="curCoverageSub" class="text-xs text-slate-400 mt-1">—</div>
+          </div>
+
+          <div class="rounded-2xl bg-panel border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 font-medium">Est. Disc Width</div>
+            <div id="curPxOut" class="text-2xl sm:text-3xl font-bold font-mono text-emerald-300 mt-1">— px</div>
+            <div id="curEqFocalOut" class="text-xs text-slate-400 mt-1">—</div>
+          </div>
+        </div>
+
+        <!-- SVG Framing Previews -->
+        <div class="rounded-2xl bg-panel border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Live Framing Preview</h2>
+              <p class="text-xs text-slate-400">Dashed horizontal guides mark your target height %; disc shows relative scale.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400/80 inline-block"></span>Target Guide</span>
+              <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span>Disc</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-obsidian border border-slate-800 p-3">
+              <div class="flex items-center justify-between text-xs mb-2 px-1">
+                <span class="font-semibold text-sky-300">Recommended Focal Length</span>
+                <span id="svgRecLabel" class="font-mono text-slate-300">—</span>
+              </div>
+              <svg id="svgRecommended" viewBox="0 0 320 220" class="w-full h-52 rounded-lg bg-[#050811] border border-slate-800/70"></svg>
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mt-2 px-1">
+                <span id="recFovLabel">V-FOV: —</span>
+                <span id="recDirectionLabel" class="text-sky-300">—</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-obsidian border border-slate-800 p-3">
+              <div class="flex items-center justify-between text-xs mb-2 px-1">
+                <span class="font-semibold text-amber-300">Current Lens</span>
+                <span id="svgCurLabel" class="font-mono text-slate-300">—</span>
+              </div>
+              <svg id="svgCurrent" viewBox="0 0 320 220" class="w-full h-52 rounded-lg bg-[#050811] border border-slate-800/70"></svg>
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mt-2 px-1">
+                <span id="curFovLabel">V-FOV: —</span>
+                <span id="curDeltaLabel" class="text-amber-300">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lens & Teleconverter Reference Table -->
+        <div class="rounded-2xl bg-panel border border-slate-800 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Lens &amp; Teleconverter Reference</h2>
+              <p class="text-xs text-slate-400">Click any row to load into Current Lens (Mamiya 645 300mm f/5.6 &amp; 2&times; TC highlighted).</p>
+            </div>
+            <span id="refSensorTag" class="text-xs font-mono text-sky-300">GFX 50S</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-obsidian/80 text-slate-400 uppercase font-mono text-[11px]">
+                <tr>
+                  <th class="py-2.5 px-4">Lens / Rig</th>
+                  <th class="py-2.5 px-3 text-right">Focal</th>
+                  <th class="py-2.5 px-3 text-right">FF Equiv</th>
+                  <th class="py-2.5 px-4 text-right">Frame Height %</th>
+                </tr>
+              </thead>
+              <tbody id="lensRefBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Multi-Sensor Comparison Matrix -->
+        <div class="rounded-2xl bg-panel border border-slate-800 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Multi-Sensor Comparison Matrix</h2>
+            <span class="text-xs text-slate-400">Click any row to select sensor</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-obsidian/80 text-slate-400 uppercase font-mono text-[11px]">
+                <tr>
+                  <th class="py-3 px-4">Sensor</th>
+                  <th class="py-3 px-3">Size (mm)</th>
+                  <th class="py-3 px-3">Crop</th>
+                  <th class="py-3 px-3 text-right">Req. Focal</th>
+                  <th class="py-3 px-4 text-right">Current %</th>
+                </tr>
+              </thead>
+              <tbody id="sensorTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- GitHub Pages Modal -->
+  <div id="deployModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-panel border border-slate-700 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Deploy to GitHub Pages</h3>
+        <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300">
+        <li>Click <strong class="text-sky-300">Download index.html</strong> in the top bar.</li>
+        <li>Create a GitHub repository and upload <code class="font-mono text-xs bg-obsidian px-1.5 py-0.5 rounded">index.html</code> to the root.</li>
+        <li>Open <strong>Settings &rarr; Pages</strong>, pick <em>Deploy from a branch</em> (<code class="font-mono text-xs">main</code> / <code class="font-mono text-xs">/ (root)</code>), and save.</li>
+      </ol>
+      <div class="flex justify-end pt-2">
+        <button id="btnCloseModal2" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-sky-400 text-slate-950 hover:bg-sky-300 transition">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const degFromBody = (dKm, distKm) => (2 * Math.atan((dKm / 2) / distKm) * 180) / Math.PI;
+
+    const THETA_PRESETS = [
+      { id: 'moon-mean', label: 'Mean Moon', deg: Number(degFromBody(3474.8, 384400).toFixed(3)) },
+      { id: 'moon-perigee', label: 'Supermoon', deg: 0.558 },
+      { id: 'moon-apogee', label: 'Micromoon', deg: 0.490 },
+      { id: 'sun-mean', label: 'Mean Sun', deg: Number(degFromBody(1392700, 149597870).toFixed(3)) },
+      { id: 'sun-peri', label: 'Perihelion Sun', deg: 0.552 },
+      { id: 'sun-aphel', label: 'Aphelion Sun', deg: 0.516 },
+    ];
+
+    const SENSOR_PRESETS = [
+      { id: 'gfx-50s', name: 'Fujifilm GFX 50S (44×33mm)', w: 43.8, h: 32.9, pxW: 8256 },
+      { id: 'ff-35mm', name: 'Full Frame 35mm', w: 36.0, h: 24.0, pxW: 6000 },
+      { id: 'apsc-nsf', name: 'APS-C (Sony/Nikon/Fuji)', w: 23.5, h: 15.6, pxW: 6000 },
+      { id: 'apsc-canon', name: 'APS-C (Canon)', w: 22.3, h: 14.9, pxW: 6000 },
+      { id: 'mft', name: 'Micro Four Thirds', w: 17.3, h: 13.0, pxW: 5184 },
+      { id: 'one-inch', name: '1-inch Sensor', w: 13.2, h: 8.8, pxW: 5472 },
+      { id: 'custom', name: 'Custom Sensor (W × H mm)', w: 43.8, h: 32.9, pxW: 8256 },
+    ];
+
+    const LENS_REFERENCE = [
+      { label: 'Samyang 135mm f/2', focal: 135, f: 2.0, highlight: false },
+      { label: 'Mamiya 645 A 150mm f/2.8', focal: 150, f: 2.8, highlight: false },
+      { label: 'Mamiya 645 A 200mm f/2.8 APO', focal: 200, f: 2.8, highlight: false },
+      { label: 'Mamiya 645 300mm f/5.6', focal: 300, f: 5.6, highlight: true },
+      { label: 'Mamiya 645 300mm + 2× TC', focal: 600, f: 11.2, highlight: true },
+    ];
+
+    const FF_DIAG = Math.hypot(36.0, 24.0);
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      thetaDeg: THETA_PRESETS[0].deg, // 0.518°
+      targetPct: 50,
+      sensorId: 'gfx-50s',
+      customW: 43.8,
+      customH: 32.9,
+      orientation: 'landscape',
+      pixelWidth: 8256,
+      currentFocal: 300,
+      fNumber: 5.6,
+      mult: 1.0,
+    };
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function requiredFocalMm(sensorH, thetaDeg, pct) {
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+      const fraction = Math.max(0.01, pct) / 100;
+      return (sensorH * fraction) / (2 * Math.tan(thetaRad / 2));
+    }
+
+    function discDiameterMm(focalMm, thetaDeg) {
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+      return 2 * focalMm * Math.tan(thetaRad / 2);
+    }
+
+    function verticalFovDeg(sensorH, focalMm) {
+      return (2 * Math.atan(sensorH / (2 * focalMm)) * 180) / Math.PI;
+    }
+
+    function getSensor() {
+      const preset = SENSOR_PRESETS.find((s) => s.id === state.sensorId) || SENSOR_PRESETS[0];
+      let w = state.sensorId === 'custom' ? Math.max(1, state.customW) : preset.w;
+      let h = state.sensorId === 'custom' ? Math.max(1, state.customH) : preset.h;
+      const lo = Math.min(w, h);
+      const hi = Math.max(w, h);
+      if (state.orientation === 'landscape') { w = hi; h = lo; }
+      else { w = lo; h = hi; }
+      const diag = Math.hypot(w, h);
+      return { name: preset.name, w, h, diag, crop: FF_DIAG / diag };
+    }
+
+    function describeVs50(pct) {
+      const ratio = 50 / Math.max(0.01, pct);
+      if (pct < 50) {
+        const label = pct <= 25 ? 'Wider / Shorter f' : 'Slightly Wider / Shorter f';
+        return {
+          badge: `${label} (${ratio.toFixed(1)}× shorter than 50%)`,
+          cls: 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200',
+          line: `vs 50% baseline: ${ratio.toFixed(2)}× shorter focal length (wider FOV).`
+        };
+      }
+      if (pct > 50) {
+        const mult = pct / 50;
+        const label = pct >= 75 ? 'Tighter / Longer f' : 'Slightly Tighter / Longer f';
+        return {
+          badge: `${label} (${mult.toFixed(1)}× longer than 50%)`,
+          cls: 'border-amber-400/40 bg-amber-500/10 text-amber-200',
+          line: `vs 50% baseline: ${mult.toFixed(2)}× longer focal length (tighter FOV).`
+        };
+      }
+      return {
+        badge: '50% Baseline (1.0×)',
+        cls: 'border-sky-400/40 bg-sky-500/10 text-sky-200',
+        line: 'vs 50% baseline: 1.00× reference framing.'
+      };
+    }
+
+    function renderSvg(svg, wMm, hMm, discMm, targetPct, stroke, fill) {
+      const vbW = 320, vbH = 220, pad = 18;
+      const scale = Math.min((vbW - pad * 2) / wMm, (vbH - pad * 2) / hMm);
+      const fw = wMm * scale, fh = hMm * scale;
+      const fx = (vbW - fw) / 2, fy = (vbH - fh) / 2;
+      const cx = vbW / 2, cy = vbH / 2;
+      const guideH = fh * (targetPct / 100);
+      const topY = cy - guideH / 2, botY = cy + guideH / 2;
+      const r = Math.max(1.5, (discMm * scale) / 2);
+      const clipId = 'c-' + svg.id;
+      const gradId = 'g-' + svg.id;
+
+      svg.innerHTML = `
+        <defs>
+          <clipPath id="${clipId}">
+            <rect x="${fx.toFixed(2)}" y="${fy.toFixed(2)}" width="${fw.toFixed(2)}" height="${fh.toFixed(2)}" rx="3" />
+          </clipPath>
+          <radialGradient id="${gradId}" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.98" />
+            <stop offset="65%" stop-color="${fill}" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="${stroke}" stop-opacity="0.85" />
+          </radialGradient>
+        </defs>
+        <rect x="${fx.toFixed(2)}" y="${fy.toFixed(2)}" width="${fw.toFixed(2)}" height="${fh.toFixed(2)}" rx="3" fill="#0c1526" stroke="#334155" stroke-width="1.5" />
+        <g clip-path="url(#${clipId})">
+          <line x1="${cx}" y1="${fy}" x2="${cx}" y2="${fy + fh}" stroke="#1e293b" stroke-dasharray="3 3" />
+          <line x1="${fx}" y1="${cy}" x2="${fx + fw}" y2="${cy}" stroke="#1e293b" stroke-dasharray="3 3" />
+          <line x1="${fx}" y1="${topY.toFixed(2)}" x2="${fx + fw}" y2="${topY.toFixed(2)}" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="4 3" />
+          <line x1="${fx}" y1="${botY.toFixed(2)}" x2="${fx + fw}" y2="${botY.toFixed(2)}" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="4 3" />
+          <circle cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="url(#${gradId})" stroke="${stroke}" stroke-width="1" />
+        </g>
+        <text x="${fx + 6}" y="${fy + 13}" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">${wMm.toFixed(1)}×${hMm.toFixed(1)}mm</text>
+      `;
+    }
+
+    function updateAll() {
+      const sensor = getSensor();
+      const effFocal = state.currentFocal * state.mult;
+      const effF = state.fNumber * state.mult;
+      const recFocal = requiredFocalMm(sensor.h, state.thetaDeg, state.targetPct);
+      const recDiscMm = discDiameterMm(recFocal, state.thetaDeg);
+      const curDiscMm = discDiameterMm(effFocal, state.thetaDeg);
+      const curPct = (curDiscMm / sensor.h) * 100;
+      const curPx = state.pixelWidth > 0 ? (curDiscMm / sensor.w) * state.pixelWidth : 0;
+
+      const f10 = requiredFocalMm(sensor.h, state.thetaDeg, 10);
+      const f50 = requiredFocalMm(sensor.h, state.thetaDeg, 50);
+      const ratio50to10 = f50 / Math.max(0.001, f10);
+
+      // Sync inputs
+      $('thetaDeg').value = state.thetaDeg;
+      $('thetaArcmin').value = (state.thetaDeg * 60).toFixed(1);
+      $('thetaArcminLabel').textContent = `${(state.thetaDeg * 60).toFixed(1)}′`;
+      $('targetPct').value = state.targetPct;
+      $('targetPctNum').value = state.targetPct;
+      $('sensorSelect').value = state.sensorId;
+      $('customSensorBox').className = state.sensorId === 'custom' ? 'grid grid-cols-2 gap-3' : 'hidden grid-cols-2 gap-3';
+      $('customW').value = state.customW;
+      $('customH').value = state.customH;
+      $('orientationSelect').value = state.orientation;
+      $('pixelWidthInput').value = state.pixelWidth;
+      $('currentFocal').value = state.currentFocal;
+      $('fNumber').value = state.fNumber;
+      $('multInput').value = state.mult;
+
+      // Badges & sanity check
+      const info = describeVs50(state.targetPct);
+      $('framingDirectionBadge').textContent = info.badge;
+      $('framingDirectionBadge').className = `px-2 py-0.5 rounded-full text-[10px] font-mono border ${info.cls}`;
+      $('baselineCompareText').textContent = info.line;
+      $('framingSanityNote').textContent =
+        `Math sanity check: 10% = ${Math.round(f10)} mm (wider) vs 50% = ${Math.round(f50)} mm (tighter) → ${ratio50to10.toFixed(1)}× shorter at 10%.`;
+
+      // Sensor & optics readouts
+      $('metaDims').textContent = `${sensor.w.toFixed(1)}×${sensor.h.toFixed(1)}`;
+      $('metaDiag').textContent = `${sensor.diag.toFixed(1)} mm`;
+      $('metaCrop').textContent = `${sensor.crop.toFixed(2)}×`;
+      $('effFocalOut').textContent = `${effFocal.toFixed(1)} mm`;
+      $('effFOut').textContent = `f/${effF.toFixed(1)} (${(effFocal / Math.max(0.1, effF)).toFixed(1)} mm)`;
+
+      // KPIs
+      $('recFocalOut').textContent = `${Math.round(recFocal)} mm`;
+      $('recFocalSub').textContent = `For ${state.targetPct}% of ${sensor.h.toFixed(1)} mm height`;
+      $('curCoverageOut').textContent = `${curPct.toFixed(1)}%`;
+      $('curCoverageSub').textContent = `Disc: ${curDiscMm.toFixed(2)} mm`;
+      $('curPxOut').textContent = curPx > 0 ? `${Math.round(curPx)} px` : '— px';
+      $('curEqFocalOut').textContent = `FF equiv: ${Math.round(effFocal * sensor.crop)} mm`;
+
+      // SVGs
+      $('svgRecLabel').textContent = `${Math.round(recFocal)} mm`;
+      $('svgCurLabel').textContent = `${Math.round(effFocal)} mm (${curPct.toFixed(0)}%)`;
+      $('recFovLabel').textContent = `V-FOV: ${verticalFovDeg(sensor.h, recFocal).toFixed(2)}°`;
+      $('recDirectionLabel').textContent = state.targetPct < 50 ? 'Wider / shorter f' : state.targetPct > 50 ? 'Tighter / longer f' : '50% baseline';
+      $('curFovLabel').textContent = `V-FOV: ${verticalFovDeg(sensor.h, effFocal).toFixed(2)}°`;
+      const delta = curPct - state.targetPct;
+      $('curDeltaLabel').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}% vs target`;
+
+      renderSvg($('svgRecommended'), sensor.w, sensor.h, recDiscMm, state.targetPct, '#38bdf8', '#bae6fd');
+      renderSvg($('svgCurrent'), sensor.w, sensor.h, curDiscMm, state.targetPct, '#f59e0b', '#fde68a');
+
+      // Reference table
+      $('refSensorTag').textContent = sensor.name;
+      $('lensRefBody').innerHTML = LENS_REFERENCE.map((item) => {
+        const dMm = discDiameterMm(item.focal, state.thetaDeg);
+        const pct = (dMm / sensor.h) * 100;
+        const rowCls = item.highlight ? 'bg-amber-500/10 hover:bg-amber-500/20 text-white' : 'hover:bg-panelAlt/60 text-slate-300';
+        return `
+          <tr data-ref-focal="${item.focal}" data-ref-f="${item.f}" class="cursor-pointer transition ${rowCls}">
+            <td class="py-2.5 px-4 font-medium">${item.label}${item.highlight ? ' <span class="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200">M645 Rig</span>' : ''}</td>
+            <td class="py-2.5 px-3 font-mono text-right">${item.focal} mm</td>
+            <td class="py-2.5 px-3 font-mono text-right text-slate-400">~${Math.round(item.focal * sensor.crop)} mm</td>
+            <td class="py-2.5 px-4 font-mono text-right text-amber-300 font-semibold">${pct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Multi-sensor matrix
+      $('sensorTableBody').innerHTML = SENSOR_PRESETS.filter((s) => s.id !== 'custom').map((s) => {
+        const lo = Math.min(s.w, s.h), hi = Math.max(s.w, s.h);
+        const w = state.orientation === 'landscape' ? hi : lo;
+        const h = state.orientation === 'landscape' ? lo : hi;
+        const crop = FF_DIAG / Math.hypot(w, h);
+        const reqF = requiredFocalMm(h, state.thetaDeg, state.targetPct);
+        const cov = (discDiameterMm(effFocal, state.thetaDeg) / h) * 100;
+        const active = s.id === state.sensorId;
+        return `
+          <tr data-sensor-id="${s.id}" class="cursor-pointer transition ${active ? 'bg-sky-500/15 text-white' : 'hover:bg-panelAlt/60 text-slate-300'}">
+            <td class="py-2.5 px-4 font-medium">${s.name}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-400">${w.toFixed(1)}×${h.toFixed(1)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-400">${crop.toFixed(2)}×</td>
+            <td class="py-2.5 px-3 font-mono text-right text-sky-300 font-semibold">${Math.round(reqF)} mm</td>
+            <td class="py-2.5 px-4 font-mono text-right text-amber-300">${cov.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Active chip states
+      document.querySelectorAll('.theta-btn').forEach((b) => {
+        const active = Math.abs(parseFloat(b.dataset.deg) - state.thetaDeg) < 0.002;
+        b.className = active
+          ? 'theta-btn px-2.5 py-2 rounded-xl text-left text-xs border transition bg-panelAlt border-sky-400/60 text-white'
+          : 'theta-btn px-2.5 py-2 rounded-xl text-left text-xs border transition bg-panelAlt/60 border-slate-800 text-slate-300 hover:border-slate-600';
+      });
+      document.querySelectorAll('.pct-chip').forEach((b) => {
+        const active = Math.abs(parseFloat(b.dataset.pct) - state.targetPct) < 0.5;
+        b.className = active
+          ? 'pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border bg-sky-500/20 border-sky-400/60 text-white'
+          : 'pct-chip px-2.5 py-1 rounded-lg font-mono text-[11px] border bg-panelAlt/60 border-slate-800 text-slate-300 hover:border-slate-600';
+      });
+      document.querySelectorAll('.mult-preset').forEach((b) => {
+        const active = Math.abs(parseFloat(b.dataset.mult) - state.mult) < 0.01;
+        b.className = active
+          ? 'mult-preset py-1.5 rounded-lg font-mono text-xs border bg-sky-500/20 border-sky-400/60 text-white'
+          : 'mult-preset py-1.5 rounded-lg font-mono text-xs border bg-panelAlt/60 border-slate-800 text-slate-300 hover:border-slate-600';
+      });
+    }
+
+    function encodeHash() {
+      const p = new URLSearchParams({
+        th: String(state.thetaDeg),
+        pct: String(state.targetPct),
+        s: state.sensorId,
+        cw: String(state.customW),
+        ch: String(state.customH),
+        o: state.orientation,
+        px: String(state.pixelWidth),
+        f: String(state.currentFocal),
+        fn: String(state.fNumber),
+        m: String(state.mult),
+      });
+      return `${location.origin}${location.pathname}#${p.toString()}`;
+    }
+
+    function loadHash() {
+      const raw = location.hash.replace(/^#/, '');
+      if (!raw) return;
+      const p = new URLSearchParams(raw);
+      const n = (k, fb) => { const v = parseFloat(p.get(k)); return Number.isFinite(v) ? v : fb; };
+      state.thetaDeg = Math.min(10, Math.max(0.05, n('th', state.thetaDeg)));
+      state.targetPct = Math.min(120, Math.max(1, n('pct', state.targetPct)));
+      const s = p.get('s');
+      if (SENSOR_PRESETS.some((x) => x.id === s)) state.sensorId = s;
+      state.customW = Math.max(1, n('cw', state.customW));
+      state.customH = Math.max(1, n('ch', state.customH));
+      const o = p.get('o');
+      if (o === 'landscape' || o === 'portrait') state.orientation = o;
+      state.pixelWidth = Math.max(200, n('px', state.pixelWidth));
+      state.currentFocal = Math.max(10, n('f', state.currentFocal));
+      state.fNumber = Math.max(0.7, n('fn', state.fNumber));
+      state.mult = Math.max(0.2, n('m', state.mult));
+    }
+
+    function init() {
+      $('thetaPresets').innerHTML = THETA_PRESETS.map((t) => `
+        <button type="button" data-deg="${t.deg}" class="theta-btn px-2.5 py-2 rounded-xl text-left text-xs border transition">
+          <div class="font-semibold truncate">${t.label}</div>
+          <div class="font-mono text-[10px] text-slate-400">${t.deg.toFixed(3)}°</div>
+        </button>
+      `).join('');
+
+      $('sensorSelect').innerHTML = SENSOR_PRESETS.map(
+        (s) => `<option value="${s.id}">${s.name}</option>`
+      ).join('');
+
+      $('thetaPresets').addEventListener('click', (e) => {
+        const btn = e.target.closest('.theta-btn');
+        if (!btn) return;
+        state.thetaDeg = parseFloat(btn.dataset.deg);
+        updateAll();
+      });
+
+      $('thetaDeg').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (Number.isFinite(v) && v > 0) { state.thetaDeg = v; updateAll(); }
+      });
+
+      $('thetaArcmin').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (Number.isFinite(v) && v > 0) { state.thetaDeg = v / 60; updateAll(); }
+      });
+
+      const onPct = (e) => {
+        const v = parseFloat(e.target.value);
+        if (Number.isFinite(v)) {
+          state.targetPct = Math.min(120, Math.max(1, v));
+          updateAll();
+        }
+      };
+      $('targetPct').addEventListener('input', onPct);
+      $('targetPctNum').addEventListener('input', onPct);
+
+      document.querySelectorAll('.pct-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.targetPct = parseFloat(btn.dataset.pct);
+          updateAll();
+        });
+      });
+
+      $('sensorSelect').addEventListener('change', (e) => {
+        state.sensorId = e.target.value;
+        const p = SENSOR_PRESETS.find((x) => x.id === state.sensorId);
+        if (p && p.id !== 'custom') state.pixelWidth = p.pxW;
+        updateAll();
+      });
+
+      $('customW').addEventListener('input', (e) => { state.customW = Math.max(1, parseFloat(e.target.value) || 1); updateAll(); });
+      $('customH').addEventListener('input', (e) => { state.customH = Math.max(1, parseFloat(e.target.value) || 1); updateAll(); });
+      $('orientationSelect').addEventListener('change', (e) => { state.orientation = e.target.value; updateAll(); });
+      $('pixelWidthInput').addEventListener('input', (e) => { state.pixelWidth = Math.max(200, parseFloat(e.target.value) || 200); updateAll(); });
+
+      $('currentFocal').addEventListener('input', (e) => { state.currentFocal = Math.max(10, parseFloat(e.target.value) || 10); updateAll(); });
+      $('fNumber').addEventListener('input', (e) => { state.fNumber = Math.max(0.7, parseFloat(e.target.value) || 0.7); updateAll(); });
+
+      document.querySelectorAll('.mult-preset').forEach((btn) => {
+        btn.addEventListener('click', () => { state.mult = parseFloat(btn.dataset.mult); updateAll(); });
+      });
+      $('multInput').addEventListener('input', (e) => { state.mult = Math.max(0.2, parseFloat(e.target.value) || 1); updateAll(); });
+
+      $('lensRefBody').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-ref-focal]');
+        if (!row) return;
+        state.currentFocal = parseFloat(row.dataset.refFocal);
+        state.fNumber = parseFloat(row.dataset.refF);
+        state.mult = 1.0;
+        updateAll();
+        showToast(`Loaded ${state.currentFocal} mm f/${state.fNumber}`);
+      });
+
+      $('sensorTableBody').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-sensor-id]');
+        if (!row) return;
+        state.sensorId = row.dataset.sensorId;
+        const p = SENSOR_PRESETS.find((x) => x.id === state.sensorId);
+        if (p) state.pixelWidth = p.pxW;
+        updateAll();
+      });
+
+      $('btnResetDefaults').addEventListener('click', () => {
+        Object.assign(state, {
+          thetaDeg: THETA_PRESETS[0].deg,
+          targetPct: 50,
+          sensorId: 'gfx-50s',
+          customW: 43.8,
+          customH: 32.9,
+          orientation: 'landscape',
+          pixelWidth: 8256,
+          currentFocal: 300,
+          fNumber: 5.6,
+          mult: 1.0,
+        });
+        history.replaceState(null, '', location.pathname + location.search);
+        updateAll();
+        showToast('Reset to defaults');
+      });
+
+      $('btnCopyUrl').addEventListener('click', () => {
+        const url = encodeHash();
+        history.replaceState(null, '', '#' + url.split('#')[1]);
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Shareable URL copied');
+      });
+
+      $('btnDownloadHtml').addEventListener('click', () => {
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+        showToast('Downloaded index.html');
+      });
+
+      $('btnDeployModal').addEventListener('click', () => { $('deployModal').classList.remove('hidden'); $('deployModal').classList.add('flex'); });
+      ['btnCloseModal', 'btnCloseModal2'].forEach((id) => {
+        $(id).addEventListener('click', () => { $('deployModal').classList.add('hidden'); $('deployModal').classList.remove('flex'); });
+      });
+
+      loadHash();
+      updateAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

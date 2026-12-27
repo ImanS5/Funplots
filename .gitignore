@@ -1,0 +1,15 @@
+/custom_materials.csv
+/custom_optics_materials.csv
+/custom_telescopes.csv
+/material 1.py
+/material 2.py
+/optics_1.py
+/optics_2.py
+/optics_3.py
+/telescope_tracker.py
+/telescope_tracker_2.py
+/telescope_tracker_3.py
+/telescope_tracker_4.py
+/telescope_tracker_5.py
+/wikidata_materials_cube.csv
+/wikidata_materials_raw.csv
