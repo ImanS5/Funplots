@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Funplots — Interactive Tools Hub</title>
+  <style>
+    :root {
+      --bg: #0c1018;
+      --panel: #151c29;
+      --panel-2: #101621;
+      --border: #263247;
+      --text: #e8eef8;
+      --muted: #9fb0c9;
+      --accent: #6ea8fe;
+      --tag-astro: #38bdf8;
+      --tag-mat: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 44px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 6px; font-size: 2rem; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.filter {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.filter[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(110, 168, 254, 0.14);
+    }
+    input.search {
+      flex: 1 1 220px;
+      min-width: 200px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+    }
+    section { margin-bottom: 28px; }
+    h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    a.card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    a.card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+    .badge.astro { color: var(--tag-astro); }
+    .badge.mat { color: var(--tag-mat); }
+    .file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .desc { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Funplots</h1>
+        <p class="sub">Interactive plots and calculators hosted on GitHub Pages.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="filters" role="group" aria-label="Filter pages">
+        <button class="filter" data-filter="all" aria-pressed="true">All (9)</button>
+        <button class="filter" data-filter="astro" aria-pressed="false">Astro &amp; Optics (5)</button>
+        <button class="filter" data-filter="materials" aria-pressed="false">Materials (4)</button>
+      </div>
+      <input class="search" type="search" placeholder="Filter by filename or title..." aria-label="Search pages" />
+    </div>
+
+    <section data-group="astro">
+      <h2>Astro &amp; Optics</h2>
+      <div class="grid">
+        <a class="card" href="./solar_lunar_framing_calculator.html" data-cat="astro">
+          <div class="top">
+            <strong>Solar &amp; Lunar Framing Calculator</strong>
+            <span class="badge astro">Astro</span>
+          </div>
+          <span class="file">solar_lunar_framing_calculator.html</span>
+          <p class="desc">Target frame-height focal length math and sensor previews.</p>
+        </a>
+        <a class="card" href="./telescope_explorer_v5.html" data-cat="astro">
+          <div class="top">
+            <strong>Telescope Explorer v5</strong>
+            <span class="badge astro">Latest</span>
+          </div>
+          <span class="file">telescope_explorer_v5.html</span>
+          <p class="desc">Most recent telescope explorer build.</p>
+        </a>
+        <a class="card" href="./telescope_explorer_v3.html" data-cat="astro">
+          <div class="top">
+            <strong>Telescope Explorer v3</strong>
+            <span class="badge astro">Archive</span>
+          </div>
+          <span class="file">telescope_explorer_v3.html</span>
+          <p class="desc">Previous telescope explorer iteration.</p>
+        </a>
+        <a class="card" href="./telescope_explorer_v2.html" data-cat="astro">
+          <div class="top">
+            <strong>Telescope Explorer v2</strong>
+            <span class="badge astro">Archive</span>
+          </div>
+          <span class="file">telescope_explorer_v2.html</span>
+          <p class="desc">Earlier telescope explorer iteration.</p>
+        </a>
+        <a class="card" href="./telescope_log_log_plot.html" data-cat="astro">
+          <div class="top">
+            <strong>Telescope Log-Log Plot</strong>
+            <span class="badge astro">Plot</span>
+          </div>
+          <span class="file">telescope_log_log_plot.html</span>
+          <p class="desc">Log-log scaling comparison for telescopes.</p>
+        </a>
+      </div>
+    </section>
+
+    <section data-group="materials">
+      <h2>Materials</h2>
+      <div class="grid">
+        <a class="card" href="./materials_explorer_v3.html" data-cat="materials">
+          <div class="top">
+            <strong>Materials Explorer v3</strong>
+            <span class="badge mat">Materials</span>
+          </div>
+          <span class="file">materials_explorer_v3.html</span>
+          <p class="desc">Interactive materials property explorer.</p>
+        </a>
+        <a class="card" href="./materials_optics_cube.html" data-cat="materials">
+          <div class="top">
+            <strong>Materials Optics Cube</strong>
+            <span class="badge mat">Materials</span>
+          </div>
+          <span class="file">materials_optics_cube.html</span>
+          <p class="desc">3D optical parameter space view.</p>
+        </a>
+        <a class="card" href="./materials_spectral_literature.html" data-cat="materials">
+          <div class="top">
+            <strong>Materials Spectral Literature</strong>
+            <span class="badge mat">Materials</span>
+          </div>
+          <span class="file">materials_spectral_literature.html</span>
+          <p class="desc">Published spectral data comparison.</p>
+        </a>
+        <a class="card" href="./materials_spectral_thermal.html" data-cat="materials">
+          <div class="top">
+            <strong>Materials Spectral Thermal</strong>
+            <span class="badge mat">Materials</span>
+          </div>
+          <span class="file">materials_spectral_thermal.html</span>
+          <p class="desc">Spectral and thermal response curves.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const buttons = [...document.querySelectorAll('button.filter')];
+    const search = document.querySelector('input.search');
+    const cards = [...document.querySelectorAll('a.card')];
+    const sections = [...document.querySelectorAll('section[data-group]')];
+    let activeFilter = 'all';
+
+    function applyFilters() {
+      const q = search.value.trim().toLowerCase();
+      for (const card of cards) {
+        const matchesCat = activeFilter === 'all' || card.dataset.cat === activeFilter;
+        const matchesText = !q || card.textContent.toLowerCase().includes(q);
+        card.classList.toggle('hidden', !(matchesCat && matchesText));
+      }
+      for (const sec of sections) {
+        const anyVisible = sec.querySelector('a.card:not(.hidden)');
+        sec.classList.toggle('hidden', !anyVisible);
+      }
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+        applyFilters();
+      });
+    }
+    search.addEventListener('input', applyFilters);
+  </script>
+</body>
+</html>
